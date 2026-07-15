@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+<title>JT Landscape — Business Manager</title>
+<style>
+  :root{
+    --forest:#0E2B20;
+    --forest-dark:#081A13;
+    --forest-light:#173D2A;
+    --moss:#4E9A5A;
+    --moss-dark:#3E7E49;
+    --mist:#F4F5F1;
+    --line:#E4E6E0;
+    --ink:#0A0B0A;
+    --amber:#D6922C;
+    --red:#C24A3F;
+    --white:#ffffff;
+    --radius:1.1rem;
+    --shadow:0 1px 2px rgba(10,11,10,.05), 0 8px 24px -10px rgba(14,43,32,.18);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Arial,sans-serif;
+    background:var(--mist);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  h1,h2,h3,.display{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Arial,sans-serif;
+    font-weight:800;
+    letter-spacing:-0.01em;
+    color:var(--forest);
+    margin:0;
+  }
+  a{color:inherit;}
+  button{font-family:inherit;cursor:pointer;}
+  input,select,textarea{font-family:inherit;font-size:14.5px;}
+  .hidden{display:none !important;}
+  .container{max-width:1200px;margin:0 auto;padding:0 16px;}
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    border-radius:999px;padding:11px 20px;font-size:14px;font-weight:600;
+    border:none;transition:transform .15s ease, background .15s ease; white-space:nowrap;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn-primary{background:var(--forest);color:#fff;}
+  .btn-primary:hover{background:var(--forest-light);}
+  .btn-secondary{background:#fff;color:var(--forest);border:1px solid var(--line);}
+  .btn-secondary:hover{border-color:var(--forest);}
+  .btn-danger{background:#fff;color:var(--red);border:1px solid #f3d3ce;}
+  .btn-sm{padding:7px 14px;font-size:12.5px;}
+  .btn-block{width:100%;}
+  .btn:disabled{opacity:.5;cursor:default;}
+  .btn-ghost{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);}
+
+  /* ---------- Cards / layout ---------- */
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;}
+  .grid{display:grid;gap:16px;}
+  .grid-2{grid-template-columns:repeat(2,1fr);}
+  .grid-4{grid-template-columns:repeat(4,1fr);}
+  @media (max-width:720px){ .grid-4{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:520px){ .grid-2{grid-template-columns:1fr;} }
+
+  .eyebrow{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--moss-dark);}
+  .muted{color:rgba(10,11,10,.5);}
+  .small{font-size:13px;}
+
+  label.field-label{display:block;font-size:13px;font-weight:700;color:var(--forest);margin-bottom:6px;}
+  .field{margin-bottom:16px;}
+  input[type=text],input[type=email],input[type=tel],input[type=number],input[type=date],
+  input[type=datetime-local],input[type=password],select,textarea{
+    width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;outline:none;
+  }
+  input:focus,select:focus,textarea:focus{border-color:var(--moss);}
+  textarea{resize:vertical;}
+
+  .badge{display:inline-flex;align-items:center;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:700;}
+  .badge-requested{background:rgba(214,146,44,.15);color:#a86a1c;}
+  .badge-scheduled{background:rgba(59,130,246,.12);color:#1d4ed8;}
+  .badge-completed{background:rgba(78,154,90,.15);color:var(--moss-dark);}
+  .badge-paid{background:rgba(14,43,32,.1);color:var(--forest);}
+  .badge-draft{background:var(--line);color:rgba(10,11,10,.55);}
+  .badge-sent{background:rgba(59,130,246,.12);color:#1d4ed8;}
+  .badge-unpaid{background:rgba(214,146,44,.15);color:#a86a1c;}
+</style>
+</head>
+<body>
+<style>
+  /* ---------- Entry / login screens ---------- */
+  .center-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+  .brand-mark{display:flex;align-items:center;gap:10px;}
+  .brand-mark .logo{width:40px;height:40px;border-radius:999px;background:var(--forest);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0;}
+  .entry-card{width:100%;max-width:420px;}
+  .entry-choice{
+    display:flex;flex-direction:column;gap:12px;margin-top:28px;
+  }
+  .entry-choice button{
+    text-align:left;border:1px solid var(--line);background:#fff;border-radius:16px;padding:18px;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+  }
+  .entry-choice button:hover{border-color:var(--moss);}
+  .entry-choice .t-title{font-weight:700;font-size:15px;color:var(--forest);}
+  .entry-choice .t-sub{font-size:12.5px;color:rgba(10,11,10,.5);margin-top:2px;}
+
+  /* ---------- App shell ---------- */
+  #app{display:flex;min-height:100vh;}
+  #sidebar{
+    width:230px;flex-shrink:0;background:var(--forest-dark);color:#fff;
+    display:flex;flex-direction:column;padding:18px 14px;position:sticky;top:0;height:100vh;
+  }
+  #sidebar .brand-mark{padding:6px 6px 22px;}
+  #sidebar .brand-mark .name{font-weight:800;font-size:14.5px;}
+  #sidebar .brand-mark .sub{font-size:11px;color:rgba(255,255,255,.4);}
+  .nav-link{
+    display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;
+    color:rgba(255,255,255,.65);font-size:14px;font-weight:600;background:none;border:none;width:100%;text-align:left;
+  }
+  .nav-link:hover{background:rgba(255,255,255,.08);color:#fff;}
+  .nav-link.active{background:var(--forest);color:#fff;}
+  .nav-link .ic{width:18px;text-align:center;}
+  #sidebar .signout{margin-top:auto;}
+
+  #topbar-mobile{
+    display:none;position:sticky;top:0;z-index:30;background:var(--forest-dark);color:#fff;
+    align-items:center;justify-content:space-between;padding:12px 16px;
+  }
+  #main-content{flex:1;min-width:0;padding:22px;}
+  @media (max-width:900px){
+    #sidebar{display:none;}
+    #sidebar.open{display:flex;position:fixed;z-index:40;width:250px;box-shadow:0 0 0 100vmax rgba(0,0,0,.35);}
+    #topbar-mobile{display:flex;}
+    #main-content{padding:16px;}
+  }
+
+  .page-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;}
+  .stat-icon{width:38px;height:38px;border-radius:999px;background:rgba(14,43,32,.08);color:var(--forest);display:flex;align-items:center;justify-content:center;margin-bottom:12px;}
+  .stat-icon.warn{background:rgba(214,146,44,.15);color:#a86a1c;}
+  .stat-value{font-size:24px;font-weight:800;color:var(--forest);}
+  .stat-label{font-size:12.5px;color:rgba(10,11,10,.5);margin-top:2px;}
+
+  .list-row{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer;
+  }
+  .list-row:hover{border-color:var(--moss);}
+  .list-row .title{font-weight:700;font-size:14.5px;}
+  .list-row .sub{font-size:12.5px;color:rgba(10,11,10,.5);margin-top:2px;}
+
+  .pill-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+  .pill-tab{border-radius:999px;padding:8px 16px;font-size:13px;font-weight:600;border:1px solid var(--line);background:#fff;color:rgba(10,11,10,.6);}
+  .pill-tab.active{background:var(--forest);color:#fff;border-color:var(--forest);}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  thead th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:rgba(10,11,10,.4);padding:10px 12px;background:var(--mist);}
+  tbody td{padding:12px;border-top:1px solid var(--line);}
+  tbody tr:hover{background:rgba(78,154,90,.04);}
+
+  /* ---------- Modal / slide-over ---------- */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(8,26,19,.45);z-index:50;
+    display:flex;align-items:flex-end;justify-content:center;
+  }
+  @media (min-width:720px){ .modal-overlay{align-items:center;} }
+  .modal-panel{
+    background:#fff;width:100%;max-width:640px;max-height:92vh;overflow-y:auto;
+    border-radius:20px 20px 0 0;padding:22px;
+  }
+  @media (min-width:720px){ .modal-panel{border-radius:20px;} }
+  .modal-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px;}
+  .modal-close{background:var(--mist);border:none;border-radius:999px;width:32px;height:32px;font-size:16px;color:var(--ink);flex-shrink:0;}
+
+  .photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;}
+  .photo-grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--line);}
+
+  .calendar-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;}
+  .cal-nav{display:flex;align-items:center;gap:8px;}
+  .icon-btn{width:34px;height:34px;border-radius:999px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;}
+  .view-switch{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;}
+  .view-switch button{border:none;background:none;border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:700;color:rgba(10,11,10,.55);}
+  .view-switch button.active{background:var(--forest);color:#fff;}
+
+  .month-grid{display:grid;grid-template-columns:repeat(7,1fr);border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;}
+  .month-grid .dow{background:var(--mist);text-align:center;font-size:10.5px;font-weight:700;text-transform:uppercase;color:rgba(10,11,10,.4);padding:8px 2px;}
+  .month-cell{min-height:78px;border-top:1px solid var(--line);border-right:1px solid var(--line);padding:5px;font-size:11px;cursor:pointer;}
+  .month-cell:nth-child(7n){border-right:none;}
+  .month-cell.other-month{background:rgba(244,245,241,.6);color:rgba(10,11,10,.3);}
+  .month-cell .daynum{display:inline-flex;width:20px;height:20px;align-items:center;justify-content:center;border-radius:999px;font-weight:700;font-size:11.5px;}
+  .month-cell .daynum.today{background:var(--forest);color:#fff;}
+  .month-job-pill{background:rgba(14,43,32,.1);color:var(--forest);border-radius:5px;padding:1.5px 5px;font-size:9.5px;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+  .week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;}
+  @media (max-width:760px){ .week-grid{grid-template-columns:repeat(2,1fr);} }
+  .week-day-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;}
+  .week-day-card .dow-label{font-size:11px;font-weight:700;text-transform:uppercase;color:rgba(10,11,10,.4);}
+
+  .empty-note{color:rgba(10,11,10,.35);font-size:13.5px;text-align:center;padding:30px 0;}
+
+  .toast{
+    position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--forest);color:#fff;
+    padding:11px 20px;border-radius:999px;font-size:13.5px;font-weight:600;z-index:100;box-shadow:var(--shadow);
+  }
+
+  @media print{
+    #sidebar,#topbar-mobile,.no-print{display:none !important;}
+    #main-content{padding:0;}
+    body{background:#fff;}
+  }
+</style>
+
+<!-- ============ ENTRY SCREEN ============ -->
+<div id="entry-screen" class="center-screen">
+  <div class="entry-card">
+    <div class="brand-mark">
+      <div class="logo">JT</div>
+      <div>
+        <div class="display" style="font-size:16px;">JT Landscape</div>
+        <div class="small muted">Business Manager</div>
+      </div>
+    </div>
+    <h1 style="font-size:26px;margin-top:22px;">Welcome</h1>
+    <p class="muted small" style="margin-top:6px;">Choose how you'd like to continue.</p>
+    <div class="entry-choice">
+      <button onclick="showView('customer-booking-view')">
+        <div>
+          <div class="t-title">I'm a customer — Request a Quote</div>
+          <div class="t-sub">No login needed. Takes about 2 minutes.</div>
+        </div>
+        <span>→</span>
+      </button>
+      <button onclick="showView('employee-login-view')">
+        <div>
+          <div class="t-title">Employee Login</div>
+          <div class="t-sub">For Jamison and Tate only.</div>
+        </div>
+        <span>→</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ EMPLOYEE LOGIN ============ -->
+<div id="employee-login-view" class="center-screen hidden">
+  <div class="card entry-card">
+    <div class="brand-mark">
+      <div class="logo">JT</div>
+      <div>
+        <div class="display" style="font-size:15px;">JT Landscape</div>
+        <div class="small muted">Employee Login</div>
+      </div>
+    </div>
+    <h1 style="font-size:20px;margin-top:22px;">Enter your PIN</h1>
+    <p class="muted small" style="margin-top:4px;">Default PIN is <b>2026</b> until you change it in Settings.</p>
+    <div class="field" style="margin-top:16px;">
+      <label class="field-label">PIN</label>
+      <input type="password" id="login-pin" inputmode="numeric" placeholder="••••" autocomplete="off" />
+    </div>
+    <div id="login-error" class="small hidden" style="color:var(--red);margin-bottom:12px;"></div>
+    <button class="btn btn-primary btn-block" onclick="attemptLogin()">Sign In</button>
+    <button class="btn btn-secondary btn-block" style="margin-top:10px;" onclick="showView('entry-screen')">← Back</button>
+  </div>
+</div>
+
+<!-- ============ PUBLIC CUSTOMER BOOKING VIEW ============ -->
+<div id="customer-booking-view" class="center-screen hidden">
+  <div class="entry-card" style="max-width:480px;">
+    <div class="brand-mark">
+      <div class="logo">JT</div>
+      <div>
+        <div class="display" style="font-size:15px;">JT Landscape</div>
+        <div class="small muted">Request a Quote</div>
+      </div>
+    </div>
+    <h1 style="font-size:24px;margin-top:20px;">Tell us about your property</h1>
+    <p class="muted small" style="margin-top:6px;">We'll follow up within one business day to schedule a walkthrough and get you a quote.</p>
+
+    <form class="card" style="margin-top:20px;" onsubmit="submitBooking(event)">
+      <div class="grid grid-2">
+        <div class="field">
+          <label class="field-label">Full name</label>
+          <input type="text" id="bk-name" required />
+        </div>
+        <div class="field">
+          <label class="field-label">Phone number</label>
+          <input type="tel" id="bk-phone" required />
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">Email address</label>
+        <input type="email" id="bk-email" />
+      </div>
+      <div class="field">
+        <label class="field-label">Property address</label>
+        <input type="text" id="bk-address" required />
+      </div>
+      <div class="field">
+        <label class="field-label">What service do you need?</label>
+        <select id="bk-service" required>
+          <option value="" disabled selected>Select a service</option>
+          <option>Lawn Care & Maintenance</option>
+          <option>Landscape Design & Installation</option>
+          <option>Irrigation & Sprinkler Systems</option>
+          <option>Seasonal Cleanup</option>
+          <option>Hardscaping & Outdoor Living</option>
+          <option>Something else / not sure</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label">Preferred date (optional)</label>
+        <input type="date" id="bk-date" />
+      </div>
+      <div class="field">
+        <label class="field-label">Anything else we should know?</label>
+        <textarea id="bk-notes" rows="3" placeholder="Lot size, problem areas, gate code, etc."></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Request My Quote</button>
+    </form>
+    <button class="btn btn-secondary btn-block" style="margin-top:10px;" onclick="showView('entry-screen')">← Back</button>
+  </div>
+</div>
+
+<!-- ============ BOOKING SUCCESS ============ -->
+<div id="booking-success-view" class="center-screen hidden">
+  <div class="card entry-card" style="text-align:center;">
+    <div style="font-size:40px;">✅</div>
+    <h1 style="font-size:20px;margin-top:12px;">Quote request received</h1>
+    <p class="muted small" style="margin-top:8px;">Thanks for reaching out to JT Landscape. We'll follow up within one business day.</p>
+    <button class="btn btn-primary btn-block" style="margin-top:20px;" onclick="showView('entry-screen')">Done</button>
+  </div>
+</div>
+
+<!-- ============ MAIN APP (after employee login) ============ -->
+<div id="app" class="hidden">
+  <aside id="sidebar">
+    <div class="brand-mark">
+      <div class="logo" style="background:var(--moss);color:var(--forest-dark);">JT</div>
+      <div>
+        <div class="name">JT Landscape</div>
+        <div class="sub">Business Manager</div>
+      </div>
+    </div>
+    <button class="nav-link active" data-tab="dashboard" onclick="switchTab('dashboard')"><span class="ic">🏠</span> Dashboard</button>
+    <button class="nav-link" data-tab="calendar" onclick="switchTab('calendar')"><span class="ic">📅</span> Calendar</button>
+    <button class="nav-link" data-tab="jobs" onclick="switchTab('jobs')"><span class="ic">🧰</span> Jobs</button>
+    <button class="nav-link" data-tab="customers" onclick="switchTab('customers')"><span class="ic">👥</span> Customers</button>
+    <button class="nav-link" data-tab="invoices" onclick="switchTab('invoices')"><span class="ic">🧾</span> Invoices</button>
+    <button class="nav-link" data-tab="settings" onclick="switchTab('settings')"><span class="ic">⚙️</span> Settings</button>
+    <button class="nav-link signout" onclick="signOut()"><span class="ic">↩</span> Sign out</button>
+  </aside>
+
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column;">
+    <div id="topbar-mobile">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="logo" style="width:30px;height:30px;font-size:11px;background:var(--moss);color:var(--forest-dark);">JT</div>
+        <b style="font-size:14px;">JT Landscape</b>
+      </div>
+      <button class="icon-btn" onclick="toggleMobileNav()" style="background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.3);color:#fff;">☰</button>
+    </div>
+
+    <main id="main-content">
+      <!-- DASHBOARD -->
+      <section id="view-dashboard" class="tab-view">
+        <div class="page-header">
+          <div>
+            <h1 style="font-size:22px;">Dashboard</h1>
+            <p class="muted small" id="dash-date" style="margin-top:2px;"></p>
+          </div>
+          <button class="btn btn-primary" onclick="openJobModal(null)">+ New Job</button>
+        </div>
+        <div class="grid grid-4" id="dash-stats"></div>
+        <div class="grid grid-2" style="margin-top:20px;">
+          <div class="card">
+            <h3 style="font-size:15px;">Today's jobs</h3>
+            <div id="dash-today-jobs" style="margin-top:12px;"></div>
+          </div>
+          <div class="card">
+            <h3 style="font-size:15px;">Upcoming this week</h3>
+            <div id="dash-upcoming-jobs" style="margin-top:12px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CALENDAR -->
+      <section id="view-calendar" class="tab-view hidden">
+        <h1 style="font-size:22px;">Calendar</h1>
+        <p class="muted small" style="margin:2px 0 16px;">Every scheduled job. Click a job to open it, or use "Add to Google Calendar" from a job's details.</p>
+        <div class="calendar-toolbar">
+          <div class="cal-nav">
+            <button class="icon-btn" onclick="calStep(-1)">‹</button>
+            <button class="icon-btn" onclick="calStep(1)">›</button>
+            <button class="btn btn-secondary btn-sm" onclick="calToday()">Today</button>
+            <h2 id="cal-label" style="font-size:15px;margin-left:6px;"></h2>
+          </div>
+          <div class="view-switch">
+            <button data-v="month" onclick="setCalView('month')" class="active">Month</button>
+            <button data-v="week" onclick="setCalView('week')">Week</button>
+            <button data-v="day" onclick="setCalView('day')">Day</button>
+          </div>
+        </div>
+        <div id="cal-body"></div>
+      </section>
+
+      <!-- JOBS -->
+      <section id="view-jobs" class="tab-view hidden">
+        <div class="page-header">
+          <h1 style="font-size:22px;">Jobs</h1>
+          <button class="btn btn-primary" onclick="openJobModal(null)">+ New Job</button>
+        </div>
+        <div class="pill-tabs" id="jobs-filter-tabs"></div>
+        <div id="jobs-list"></div>
+      </section>
+
+      <!-- CUSTOMERS -->
+      <section id="view-customers" class="tab-view hidden">
+        <div class="page-header">
+          <h1 style="font-size:22px;">Customers</h1>
+          <button class="btn btn-primary" onclick="openCustomerModal(null)">+ New Customer</button>
+        </div>
+        <div class="field" style="max-width:360px;">
+          <input type="text" id="customer-search" placeholder="Search by name, phone, email, address" oninput="renderCustomers()" />
+        </div>
+        <div class="grid grid-2" id="customers-list" style="margin-top:16px;"></div>
+      </section>
+
+      <!-- INVOICES -->
+      <section id="view-invoices" class="tab-view hidden">
+        <h1 style="font-size:22px;">Estimates &amp; Invoices</h1>
+        <p class="muted small" style="margin:2px 0 16px;">Generated from jobs — open a job and click "Generate Estimate" or "Generate Invoice".</p>
+        <div class="card" style="padding:0;overflow-x:auto;">
+          <table>
+            <thead><tr><th>Number</th><th>Customer</th><th>Type</th><th>Amount</th><th>Status</th><th>Issued</th></tr></thead>
+            <tbody id="invoices-table-body"></tbody>
+          </table>
+          <div id="invoices-empty" class="empty-note hidden">No estimates or invoices yet.</div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="view-settings" class="tab-view hidden">
+        <h1 style="font-size:22px;">Settings</h1>
+        <p class="muted small" style="margin:2px 0 20px;">Manage your PIN, company info, and booking link.</p>
+
+        <div class="card" style="max-width:520px;margin-bottom:16px;">
+          <h3 style="font-size:15px;">Employee PIN</h3>
+          <p class="small muted" style="margin-top:4px;">This is a basic access gate, not real encryption-grade security — anyone with the artifact link and enough patience could view the page source. Don't store anything highly sensitive here.</p>
+          <div class="field" style="margin-top:14px;">
+            <label class="field-label">New PIN</label>
+            <input type="password" id="settings-new-pin" inputmode="numeric" />
+          </div>
+          <button class="btn btn-primary" onclick="changePin()">Update PIN</button>
+        </div>
+
+        <div class="card" style="max-width:520px;margin-bottom:16px;">
+          <h3 style="font-size:15px;">Company info</h3>
+          <p class="small muted" style="margin-top:4px;">Shown on invoices and the booking page.</p>
+          <div class="field" style="margin-top:14px;">
+            <label class="field-label">Business name</label>
+            <input type="text" id="settings-company-name" />
+          </div>
+          <div class="field">
+            <label class="field-label">Phone</label>
+            <input type="text" id="settings-company-phone" />
+          </div>
+          <div class="field">
+            <label class="field-label">Email</label>
+            <input type="text" id="settings-company-email" />
+          </div>
+          <div class="field">
+            <label class="field-label">Address</label>
+            <input type="text" id="settings-company-address" />
+          </div>
+          <button class="btn btn-primary" onclick="saveCompanyInfo()">Save Company Info</button>
+        </div>
+
+        <div class="card" style="max-width:520px;">
+          <h3 style="font-size:15px;">Booking link</h3>
+          <p class="small muted" style="margin-top:4px;">Share this artifact's link with customers. When they open it, they should tap "I'm a customer — Request a Quote" on the welcome screen. Anything they submit shows up in your Jobs list as "Requested."</p>
+          <p class="small muted" style="margin-top:8px;">Data is shared between everyone who opens this same artifact link — that's how you and your co-owner see the same customers, jobs, and invoices.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Modal mount point -->
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+
+<script>
+/* ======================================================================
+   JT Landscape — Business Manager (single-file app)
+   Data persists via window.storage (shared across everyone who opens
+   this exact artifact link) so both owners see the same customers,
+   jobs, and invoices.
+   ====================================================================== */
+
+let DB = { customers: [], jobs: [], invoices: [], settings: null };
+let session = { loggedIn: false };
+let calState = { view: "month", date: new Date() };
+let jobsFilter = "all";
+
+/* ---------------- Storage helpers ---------------- */
+async function loadKey(key, fallback) {
+  try {
+    const res = await window.storage.get(key, true);
+    return res && res.value ? JSON.parse(res.value) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+async function saveKey(key, value) {
+  try {
+    await window.storage.set(key, JSON.stringify(value), true);
+  } catch (e) {
+    console.error("Storage save failed for", key, e);
+    toast("Couldn't save — try again");
+  }
+}
+async function loadDB() {
+  DB.customers = await loadKey("jt-customers", []);
+  DB.jobs = await loadKey("jt-jobs", []);
+  DB.invoices = await loadKey("jt-invoices", []);
+  DB.settings = await loadKey("jt-settings", {
+    pin: "2026",
+    nextDocNumber: 1001,
+    company: {
+      name: "JT Landscape",
+      phone: "(208) 555-0134",
+      email: "hello@jtlandscape.com",
+      address: "Meridian, ID 83642",
+    },
+  });
+}
+
+/* ---------------- Utilities ---------------- */
+function uid() {
+  return "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+}
+function formatCurrency(n) {
+  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n || 0);
+}
+function formatDate(iso) {
+  if (!iso) return "—";
+  return new Date(iso).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+}
+function formatDateTime(iso) {
+  if (!iso) return "Not scheduled";
+  return new Date(iso).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+}
+function formatTime(iso) {
+  if (!iso) return "";
+  return new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+}
+function getCustomer(id) {
+  return DB.customers.find((c) => c.id === id);
+}
+function mapsUrl(address) {
+  return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(address);
+}
+function gcalUrl(job) {
+  if (!job.scheduledAt) return null;
+  const start = new Date(job.scheduledAt);
+  const end = new Date(start.getTime() + (job.duration || 120) * 60000);
+  const fmt = (d) => d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+  const cust = getCustomer(job.customerId);
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: job.title,
+    dates: fmt(start) + "/" + fmt(end),
+    details: job.description || "",
+    location: (cust && cust.address) || "",
+  });
+  return "https://calendar.google.com/calendar/render?" + params.toString();
+}
+function statusBadge(status) {
+  const labels = { requested: "Requested", scheduled: "Scheduled", completed: "Completed", paid: "Paid", draft: "Draft", sent: "Sent", unpaid: "Unpaid" };
+  return `<span class="badge badge-${status}">${labels[status] || status}</span>`;
+}
+function toast(msg) {
+  const root = document.getElementById("toast-root");
+  root.innerHTML = `<div class="toast">${msg}</div>`;
+  setTimeout(() => { root.innerHTML = ""; }, 2200);
+}
+function escapeHtml(str) {
+  if (!str) return "";
+  return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+/* ---------------- View switching (pre-login screens) ---------------- */
+function showView(id) {
+  ["entry-screen", "employee-login-view", "customer-booking-view", "booking-success-view"].forEach((v) => {
+    document.getElementById(v).classList.toggle("hidden", v !== id);
+  });
+  if (id === "employee-login-view") {
+    document.getElementById("login-pin").value = "";
+    document.getElementById("login-error").classList.add("hidden");
+    setTimeout(() => document.getElementById("login-pin").focus(), 50);
+  }
+}
+
+/* ---------------- Auth ---------------- */
+function attemptLogin() {
+  if (!DB.settings) { toast("Still loading — try again in a second"); return; }
+  const pin = document.getElementById("login-pin").value.trim();
+  if (pin && pin === DB.settings.pin) {
+    session.loggedIn = true;
+    document.querySelectorAll(".center-screen").forEach((el) => el.classList.add("hidden"));
+    document.getElementById("app").classList.remove("hidden");
+    switchTab("dashboard");
+  } else {
+    const err = document.getElementById("login-error");
+    err.textContent = "Incorrect PIN. Try again.";
+    err.classList.remove("hidden");
+  }
+}
+function signOut() {
+  session.loggedIn = false;
+  document.getElementById("app").classList.add("hidden");
+  document.getElementById("sidebar").classList.remove("open");
+  showView("entry-screen");
+}
+function toggleMobileNav() {
+  document.getElementById("sidebar").classList.toggle("open");
+}
+
+/* ---------------- Tabs ---------------- */
+function switchTab(tab) {
+  document.querySelectorAll(".nav-link[data-tab]").forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === tab));
+  document.querySelectorAll(".tab-view").forEach((sec) => sec.classList.add("hidden"));
+  document.getElementById("view-" + tab).classList.remove("hidden");
+  document.getElementById("sidebar").classList.remove("open");
+
+  if (tab === "dashboard") renderDashboard();
+  if (tab === "calendar") renderCalendar();
+  if (tab === "jobs") { renderJobsFilterTabs(); renderJobsList(); }
+  if (tab === "customers") renderCustomers();
+  if (tab === "invoices") renderInvoices();
+  if (tab === "settings") renderSettings();
+}
+
+/* ---------------- Public booking submission ---------------- */
+async function submitBooking(e) {
+  e.preventDefault();
+  const name = document.getElementById("bk-name").value.trim();
+  const phone = document.getElementById("bk-phone").value.trim();
+  const email = document.getElementById("bk-email").value.trim();
+  const address = document.getElementById("bk-address").value.trim();
+  const service = document.getElementById("bk-service").value;
+  const date = document.getElementById("bk-date").value;
+  const notes = document.getElementById("bk-notes").value.trim();
+
+  if (!name || !phone || !address || !service) return;
+
+  let customer = DB.customers.find((c) => c.phone === phone);
+  if (!customer) {
+    customer = { id: uid(), name, phone, email, address, gateCode: "", notes: "", createdAt: new Date().toISOString() };
+    DB.customers.push(customer);
+    await saveKey("jt-customers", DB.customers);
+  }
+
+  const job = {
+    id: uid(),
+    customerId: customer.id,
+    title: service,
+    description: notes || null,
+    status: "requested",
+    scheduledAt: date ? new Date(date + "T09:00").toISOString() : null,
+    duration: 120,
+    price: null,
+    beforePhotos: [],
+    afterPhotos: [],
+    source: "booking_link",
+    createdAt: new Date().toISOString(),
+  };
+  DB.jobs.push(job);
+  await saveKey("jt-jobs", DB.jobs);
+
+  e.target.reset();
+  showView("booking-success-view");
+}
+
+/* ---------------- Dashboard ---------------- */
+function renderDashboard() {
+  document.getElementById("dash-date").textContent = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+
+  const now = new Date();
+  const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const endToday = new Date(startToday); endToday.setDate(endToday.getDate() + 1);
+  const endWeek = new Date(startToday); endWeek.setDate(endWeek.getDate() + 7);
+  const startMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const endMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+
+  const inRange = (iso, a, b) => iso && new Date(iso) >= a && new Date(iso) < b;
+
+  const todayJobs = DB.jobs.filter((j) => inRange(j.scheduledAt, startToday, endToday)).sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt));
+  const upcomingJobs = DB.jobs.filter((j) => inRange(j.scheduledAt, endToday, endWeek)).sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt));
+
+  const monthlyRevenue = DB.invoices.filter((i) => i.type === "invoice" && i.status === "paid" && inRange(i.paidAt, startMonth, endMonth)).reduce((s, i) => s + Number(i.amount || 0), 0);
+  const unpaidTotal = DB.invoices.filter((i) => i.type === "invoice" && i.status === "unpaid").reduce((s, i) => s + Number(i.amount || 0), 0);
+
+  document.getElementById("dash-stats").innerHTML = `
+    <div class="card"><div class="stat-icon">📋</div><div class="stat-value">${todayJobs.length}</div><div class="stat-label">Jobs today</div></div>
+    <div class="card"><div class="stat-icon">🗓️</div><div class="stat-value">${upcomingJobs.length}</div><div class="stat-label">Upcoming (7 days)</div></div>
+    <div class="card"><div class="stat-icon">💵</div><div class="stat-value">${formatCurrency(monthlyRevenue)}</div><div class="stat-label">Revenue this month</div></div>
+    <div class="card"><div class="stat-icon warn">⚠️</div><div class="stat-value">${formatCurrency(unpaidTotal)}</div><div class="stat-label">Unpaid invoices</div></div>
+  `;
+
+  document.getElementById("dash-today-jobs").innerHTML = todayJobs.length ? todayJobs.map(jobRowHtml).join("") : `<p class="empty-note">Nothing scheduled today.</p>`;
+  document.getElementById("dash-upcoming-jobs").innerHTML = upcomingJobs.length ? upcomingJobs.map(jobRowHtml).join("") : `<p class="empty-note">Nothing else scheduled this week yet.</p>`;
+}
+
+function jobRowHtml(job) {
+  const cust = getCustomer(job.customerId);
+  return `
+    <div class="list-row" onclick="openJobModal('${job.id}')">
+      <div style="min-width:0;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:12.5px;font-weight:700;color:var(--forest);">${formatTime(job.scheduledAt)}</span>
+          ${statusBadge(job.status)}
+        </div>
+        <div class="title" style="margin-top:2px;">${escapeHtml(job.title)}</div>
+        <div class="sub">${cust ? escapeHtml(cust.name) : "Unknown customer"}</div>
+      </div>
+      <div style="font-weight:700;color:var(--forest);white-space:nowrap;">${job.price != null ? formatCurrency(job.price) : ""}</div>
+    </div>`;
+}
+
+/* ---------------- Calendar ---------------- */
+function startOfWeek(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - x.getDay()); return x; }
+function startOfMonth(d) { return new Date(d.getFullYear(), d.getMonth(), 1); }
+function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function addMonths(d, n) { const x = new Date(d); x.setMonth(x.getMonth() + n); return x; }
+function sameDay(a, b) { return a.toDateString() === b.toDateString(); }
+
+function setCalView(v) {
+  calState.view = v;
+  document.querySelectorAll(".view-switch button").forEach((b) => b.classList.toggle("active", b.dataset.v === v));
+  renderCalendar();
+}
+function calStep(dir) {
+  if (calState.view === "month") calState.date = addMonths(calState.date, dir);
+  else if (calState.view === "week") calState.date = addDays(calState.date, dir * 7);
+  else calState.date = addDays(calState.date, dir);
+  renderCalendar();
+}
+function calToday() { calState.date = new Date(); renderCalendar(); }
+
+function jobsOnDay(day) {
+  return DB.jobs.filter((j) => j.scheduledAt && sameDay(new Date(j.scheduledAt), day)).sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt));
+}
+
+function renderCalendar() {
+  const label = document.getElementById("cal-label");
+  const body = document.getElementById("cal-body");
+
+  if (calState.view === "month") {
+    label.textContent = calState.date.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+    const gridStart = startOfWeek(startOfMonth(calState.date));
+    let html = `<div class="month-grid">`;
+    ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach((d) => html += `<div class="dow">${d}</div>`);
+    for (let i = 0; i < 42; i++) {
+      const day = addDays(gridStart, i);
+      const inMonth = day.getMonth() === calState.date.getMonth();
+      const isToday = sameDay(day, new Date());
+      const dayJobs = jobsOnDay(day);
+      html += `<div class="month-cell ${inMonth ? "" : "other-month"}" onclick="openDayFromMonth('${day.toISOString()}')">
+        <span class="daynum ${isToday ? "today" : ""}">${day.getDate()}</span>
+        <div>${dayJobs.slice(0, 3).map((j) => `<div class="month-job-pill">${escapeHtml(j.title)}</div>`).join("")}
+        ${dayJobs.length > 3 ? `<div style="font-size:9px;color:rgba(10,11,10,.4);margin-top:2px;">+${dayJobs.length - 3} more</div>` : ""}</div>
+      </div>`;
+    }
+    html += `</div>`;
+    body.innerHTML = html;
+  }
+
+  else if (calState.view === "week") {
+    const start = startOfWeek(calState.date);
+    label.textContent = "Week of " + start.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    let html = `<div class="week-grid">`;
+    for (let i = 0; i < 7; i++) {
+      const day = addDays(start, i);
+      const dayJobs = jobsOnDay(day);
+      const isToday = sameDay(day, new Date());
+      html += `<div class="week-day-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="dow-label">${day.toLocaleDateString("en-US", { weekday: "short" })}</span>
+          <span class="daynum ${isToday ? "today" : ""}" style="display:inline-flex;width:20px;height:20px;align-items:center;justify-content:center;border-radius:999px;font-size:11px;font-weight:700;">${day.getDate()}</span>
+        </div>
+        <div style="margin-top:8px;">
+          ${dayJobs.length ? dayJobs.map((j) => `<div onclick="openJobModal('${j.id}')" style="cursor:pointer;background:rgba(14,43,32,.08);border-radius:8px;padding:5px 7px;margin-bottom:5px;">
+            <div style="font-size:11px;font-weight:700;color:var(--forest);">${formatTime(j.scheduledAt)}</div>
+            <div style="font-size:11.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(j.title)}</div>
+          </div>`).join("") : `<p style="font-size:11.5px;color:rgba(10,11,10,.3);text-align:center;padding:10px 0;">No jobs</p>`}
+        </div>
+      </div>`;
+    }
+    html += `</div>`;
+    body.innerHTML = html;
+  }
+
+  else {
+    label.textContent = calState.date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+    const dayJobs = jobsOnDay(calState.date);
+    body.innerHTML = dayJobs.length ? dayJobs.map(jobRowHtml).join("") : `<div class="card"><p class="empty-note">No jobs scheduled for this day.</p></div>`;
+  }
+}
+function openDayFromMonth(iso) {
+  calState.date = new Date(iso);
+  setCalView("day");
+}
+
+/* ---------------- Jobs tab ---------------- */
+function renderJobsFilterTabs() {
+  const filters = ["all", "requested", "scheduled", "completed", "paid"];
+  document.getElementById("jobs-filter-tabs").innerHTML = filters.map((f) =>
+    `<button class="pill-tab ${jobsFilter === f ? "active" : ""}" onclick="setJobsFilter('${f}')" style="text-transform:capitalize;">${f}</button>`
+  ).join("");
+}
+function setJobsFilter(f) {
+  jobsFilter = f;
+  renderJobsFilterTabs();
+  renderJobsList();
+}
+function renderJobsList() {
+  let jobs = [...DB.jobs];
+  if (jobsFilter !== "all") jobs = jobs.filter((j) => j.status === jobsFilter);
+  jobs.sort((a, b) => {
+    if (!a.scheduledAt) return 1;
+    if (!b.scheduledAt) return -1;
+    return b.scheduledAt.localeCompare(a.scheduledAt);
+  });
+  const list = document.getElementById("jobs-list");
+  list.innerHTML = jobs.length ? jobs.map(jobRowHtml).join("") : `<p class="empty-note">No jobs match this filter.</p>`;
+}
+
+/* ---------------- Customers tab ---------------- */
+function renderCustomers() {
+  const q = (document.getElementById("customer-search").value || "").toLowerCase().trim();
+  let list = [...DB.customers].sort((a, b) => a.name.localeCompare(b.name));
+  if (q) {
+    list = list.filter((c) =>
+      [c.name, c.phone, c.email, c.address].some((f) => (f || "").toLowerCase().includes(q))
+    );
+  }
+  document.getElementById("customers-list").innerHTML = list.length ? list.map((c) => `
+    <div class="card" style="cursor:pointer;" onclick="openCustomerModal('${c.id}')">
+      <h3 style="font-size:15px;">${escapeHtml(c.name)}</h3>
+      ${c.phone ? `<p class="small muted" style="margin-top:8px;">📞 ${escapeHtml(c.phone)}</p>` : ""}
+      ${c.address ? `<p class="small muted" style="margin-top:4px;">📍 ${escapeHtml(c.address)}</p>` : ""}
+    </div>
+  `).join("") : `<p class="empty-note">No customers found.</p>`;
+}
+
+/* ---------------- Invoices tab ---------------- */
+function renderInvoices() {
+  const rows = [...DB.invoices].sort((a, b) => b.issuedAt.localeCompare(a.issuedAt));
+  const body = document.getElementById("invoices-table-body");
+  const empty = document.getElementById("invoices-empty");
+  if (!rows.length) {
+    body.innerHTML = "";
+    empty.classList.remove("hidden");
+    return;
+  }
+  empty.classList.add("hidden");
+  body.innerHTML = rows.map((inv) => {
+    const cust = getCustomer(inv.customerId);
+    return `<tr style="cursor:pointer;" onclick="openInvoiceView('${inv.id}')">
+      <td style="font-weight:700;color:var(--forest);">${inv.docNumber}</td>
+      <td>${cust ? escapeHtml(cust.name) : ""}</td>
+      <td style="text-transform:capitalize;">${inv.type}</td>
+      <td style="font-weight:700;">${formatCurrency(inv.amount)}</td>
+      <td>${statusBadge(inv.status)}</td>
+      <td class="muted">${formatDate(inv.issuedAt)}</td>
+    </tr>`;
+  }).join("");
+}
+
+/* ---------------- Settings tab ---------------- */
+function renderSettings() {
+  document.getElementById("settings-new-pin").value = "";
+  document.getElementById("settings-company-name").value = DB.settings.company.name;
+  document.getElementById("settings-company-phone").value = DB.settings.company.phone;
+  document.getElementById("settings-company-email").value = DB.settings.company.email;
+  document.getElementById("settings-company-address").value = DB.settings.company.address;
+}
+async function changePin() {
+  const val = document.getElementById("settings-new-pin").value.trim();
+  if (!val) { toast("Enter a new PIN first"); return; }
+  DB.settings.pin = val;
+  await saveKey("jt-settings", DB.settings);
+  document.getElementById("settings-new-pin").value = "";
+  toast("PIN updated");
+}
+async function saveCompanyInfo() {
+  DB.settings.company = {
+    name: document.getElementById("settings-company-name").value.trim(),
+    phone: document.getElementById("settings-company-phone").value.trim(),
+    email: document.getElementById("settings-company-email").value.trim(),
+    address: document.getElementById("settings-company-address").value.trim(),
+  };
+  await saveKey("jt-settings", DB.settings);
+  toast("Company info saved");
+}
+
+/* ---------------- Modal helpers ---------------- */
+function closeModal() {
+  document.getElementById("modal-root").innerHTML = "";
+}
+function toLocalInputValue(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function customerOptionsHtml(selectedId) {
+  return DB.customers
+    .slice()
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((c) => `<option value="${c.id}" ${c.id === selectedId ? "selected" : ""}>${escapeHtml(c.name)}</option>`)
+    .join("");
+}
+
+/* ---------------- Job modal ---------------- */
+function openJobModal(jobId) {
+  const job = jobId ? DB.jobs.find((j) => j.id === jobId) : null;
+  if (DB.customers.length === 0) {
+    toast("Add a customer first, then create a job for them");
+    return;
+  }
+
+  const photoSection = (kind, label) => `
+    <div>
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <b class="small" style="color:var(--forest);">${label}</b>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:8px;">
+        <input type="text" id="jm-photo-${kind}" placeholder="Paste a photo link (e.g. Google Photos share link)" style="flex:1;" />
+        <button type="button" class="btn btn-secondary btn-sm" onclick="addPhotoUrl('${job.id}','${kind}')">Add</button>
+      </div>
+      <div class="photo-grid">
+        ${(job[kind + "Photos"] || []).map((url) => `<a href="${escapeHtml(url)}" target="_blank"><img src="${escapeHtml(url)}" onerror="this.style.display='none'" /></a>`).join("")}
+      </div>
+    </div>`;
+
+  const statusActions = () => {
+    if (!job) return "";
+    const buttons = [];
+    if (job.status === "requested") buttons.push(`<button type="button" class="btn btn-primary btn-sm" onclick="updateJobStatus('${job.id}','scheduled')">Confirm &amp; Schedule</button>`);
+    if (job.status === "scheduled") buttons.push(`<button type="button" class="btn btn-primary btn-sm" onclick="updateJobStatus('${job.id}','completed')">Mark Completed</button>`);
+    if (job.status === "completed") buttons.push(`<button type="button" class="btn btn-primary btn-sm" onclick="updateJobStatus('${job.id}','paid')">Mark Paid</button>`);
+    if (job.price != null) {
+      buttons.push(`<button type="button" class="btn btn-secondary btn-sm" onclick="generateDocument('${job.id}','estimate')">Generate Estimate</button>`);
+      buttons.push(`<button type="button" class="btn btn-secondary btn-sm" onclick="generateDocument('${job.id}','invoice')">Generate Invoice</button>`);
+    }
+    buttons.push(`<button type="button" class="btn btn-danger btn-sm" onclick="deleteJobConfirm('${job.id}')">Delete Job</button>`);
+    return `<div style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;">${buttons.join("")}</div>`;
+  };
+
+  const quickLinks = () => {
+    if (!job) return "";
+    const cust = getCustomer(job.customerId);
+    const links = [];
+    if (cust && cust.address) links.push(`<a class="btn btn-secondary btn-sm" href="${mapsUrl(cust.address)}" target="_blank">📍 Navigate</a>`);
+    const g = gcalUrl(job);
+    if (g) links.push(`<a class="btn btn-secondary btn-sm" href="${g}" target="_blank">📅 Add to Google Calendar</a>`);
+    if (cust && cust.gateCode) links.push(`<span class="badge" style="background:var(--mist);color:var(--ink);">🔑 Gate: ${escapeHtml(cust.gateCode)}</span>`);
+    return links.length ? `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px;">${links.join("")}</div>` : "";
+  };
+
+  const html = `
+    <div class="modal-overlay" onclick="if(event.target===this) closeModal()">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <div>
+            <div class="eyebrow">${job ? "Edit Job" : "New Job"}</div>
+            <h2 style="font-size:19px;margin-top:2px;">${job ? escapeHtml(job.title) : "New Job"}</h2>
+            ${job ? statusBadge(job.status) : ""}
+          </div>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+
+        ${quickLinks()}
+        ${statusActions()}
+
+        <form onsubmit="saveJobForm(event, ${job ? `'${job.id}'` : "null"})">
+          <div class="field">
+            <label class="field-label">Customer</label>
+            <select id="jm-customer" required>${customerOptionsHtml(job ? job.customerId : null)}</select>
+          </div>
+          <div class="field">
+            <label class="field-label">Job title</label>
+            <input type="text" id="jm-title" required value="${job ? escapeHtml(job.title) : ""}" placeholder="e.g. Lawn Mowing, Spring Cleanup" />
+          </div>
+          <div class="field">
+            <label class="field-label">Description</label>
+            <textarea id="jm-description" rows="2">${job ? escapeHtml(job.description || "") : ""}</textarea>
+          </div>
+          <div class="grid grid-2">
+            <div class="field">
+              <label class="field-label">Scheduled date &amp; time</label>
+              <input type="datetime-local" id="jm-scheduled" value="${job ? toLocalInputValue(job.scheduledAt) : ""}" />
+            </div>
+            <div class="field">
+              <label class="field-label">Duration (minutes)</label>
+              <input type="number" id="jm-duration" min="15" step="15" value="${job ? job.duration : 120}" />
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">Price ($)</label>
+            <input type="number" id="jm-price" min="0" step="0.01" value="${job && job.price != null ? job.price : ""}" />
+          </div>
+          ${!job ? `<div class="field">
+            <label class="field-label">Status</label>
+            <select id="jm-status">
+              <option value="scheduled">Scheduled</option>
+              <option value="requested">Requested</option>
+            </select>
+          </div>` : ""}
+          <button type="submit" class="btn btn-primary btn-block">${job ? "Save Changes" : "Create Job"}</button>
+        </form>
+
+        ${job ? `<div class="grid grid-2" style="margin-top:20px;">${photoSection("before", "Before Photos")}${photoSection("after", "After Photos")}</div>` : ""}
+      </div>
+    </div>`;
+  document.getElementById("modal-root").innerHTML = html;
+}
+
+async function saveJobForm(e, jobId) {
+  e.preventDefault();
+  const customerId = document.getElementById("jm-customer").value;
+  const title = document.getElementById("jm-title").value.trim();
+  const description = document.getElementById("jm-description").value.trim();
+  const scheduledRaw = document.getElementById("jm-scheduled").value;
+  const duration = Number(document.getElementById("jm-duration").value || 120);
+  const priceRaw = document.getElementById("jm-price").value;
+  const price = priceRaw === "" ? null : Number(priceRaw);
+  const scheduledAt = scheduledRaw ? new Date(scheduledRaw).toISOString() : null;
+
+  if (jobId) {
+    const job = DB.jobs.find((j) => j.id === jobId);
+    Object.assign(job, { customerId, title, description, scheduledAt, duration, price });
+  } else {
+    const statusEl = document.getElementById("jm-status");
+    DB.jobs.push({
+      id: uid(), customerId, title, description,
+      status: statusEl ? statusEl.value : "scheduled",
+      scheduledAt, duration, price,
+      beforePhotos: [], afterPhotos: [], source: "manual",
+      createdAt: new Date().toISOString(),
+    });
+  }
+  await saveKey("jt-jobs", DB.jobs);
+  closeModal();
+  refreshCurrentTab();
+  toast("Job saved");
+}
+
+async function updateJobStatus(jobId, status) {
+  const job = DB.jobs.find((j) => j.id === jobId);
+  if (!job) return;
+  job.status = status;
+  await saveKey("jt-jobs", DB.jobs);
+  openJobModal(jobId);
+  refreshCurrentTab();
+  toast("Status updated");
+}
+
+async function addPhotoUrl(jobId, kind) {
+  const input = document.getElementById(`jm-photo-${kind}`);
+  const url = input.value.trim();
+  if (!url) return;
+  const job = DB.jobs.find((j) => j.id === jobId);
+  const key = kind + "Photos";
+  job[key] = [...(job[key] || []), url];
+  await saveKey("jt-jobs", DB.jobs);
+  openJobModal(jobId);
+}
+
+async function deleteJobConfirm(jobId) {
+  if (!confirm("Delete this job? This can't be undone.")) return;
+  DB.jobs = DB.jobs.filter((j) => j.id !== jobId);
+  await saveKey("jt-jobs", DB.jobs);
+  closeModal();
+  refreshCurrentTab();
+  toast("Job deleted");
+}
+
+function refreshCurrentTab() {
+  const active = document.querySelector(".nav-link.active");
+  if (active) switchTab(active.dataset.tab);
+}
+
+/* ---------------- Documents (estimates / invoices) ---------------- */
+async function generateDocument(jobId, type) {
+  const job = DB.jobs.find((j) => j.id === jobId);
+  if (!job) return;
+  const docNumber = "JT-" + DB.settings.nextDocNumber;
+  DB.settings.nextDocNumber += 1;
+  await saveKey("jt-settings", DB.settings);
+
+  const invoice = {
+    id: uid(),
+    jobId: job.id,
+    customerId: job.customerId,
+    docNumber,
+    type,
+    status: type === "estimate" ? "draft" : "unpaid",
+    lineItems: [{ description: job.title, quantity: 1, unitPrice: Number(job.price || 0) }],
+    amount: Number(job.price || 0),
+    issuedAt: new Date().toISOString(),
+    paidAt: null,
+  };
+  DB.invoices.push(invoice);
+  await saveKey("jt-invoices", DB.invoices);
+  closeModal();
+  switchTab("invoices");
+  openInvoiceView(invoice.id);
+  toast(type === "estimate" ? "Estimate created" : "Invoice created");
+}
+
+async function markInvoicePaid(invoiceId) {
+  const inv = DB.invoices.find((i) => i.id === invoiceId);
+  if (!inv) return;
+  inv.status = "paid";
+  inv.paidAt = new Date().toISOString();
+  await saveKey("jt-invoices", DB.invoices);
+  if (inv.jobId) {
+    const job = DB.jobs.find((j) => j.id === inv.jobId);
+    if (job) { job.status = "paid"; await saveKey("jt-jobs", DB.jobs); }
+  }
+  openInvoiceView(invoiceId);
+  toast("Marked as paid");
+}
+
+function openInvoiceView(invoiceId) {
+  const inv = DB.invoices.find((i) => i.id === invoiceId);
+  if (!inv) return;
+  const cust = getCustomer(inv.customerId);
+  const co = DB.settings.company;
+
+  const rows = inv.lineItems.map((li) => `
+    <tr>
+      <td>${escapeHtml(li.description)}</td>
+      <td style="text-align:right;">${li.quantity}</td>
+      <td style="text-align:right;">${formatCurrency(li.unitPrice)}</td>
+      <td style="text-align:right;">${formatCurrency(li.quantity * li.unitPrice)}</td>
+    </tr>`).join("");
+
+  const html = `
+    <div class="modal-overlay" onclick="if(event.target===this) closeModal()">
+      <div class="modal-panel" style="max-width:680px;">
+        <div class="modal-header no-print">
+          <div>${statusBadge(inv.status)}</div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-secondary btn-sm" onclick="window.print()">🖨 Print / Save as PDF</button>
+            ${inv.type === "invoice" && inv.status !== "paid" ? `<button class="btn btn-primary btn-sm" onclick="markInvoicePaid('${inv.id}')">Mark as Paid</button>` : ""}
+            <button class="modal-close" onclick="closeModal()">✕</button>
+          </div>
+        </div>
+
+        <div style="border:1px solid var(--line);border-radius:14px;padding:26px;">
+          <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:18px;">
+            <div>
+              <div class="display" style="font-size:17px;">${escapeHtml(co.name)}</div>
+              <div class="small muted" style="margin-top:4px;">${escapeHtml(co.address)}</div>
+              <div class="small muted">${escapeHtml(co.phone)} · ${escapeHtml(co.email)}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:800;text-transform:uppercase;color:var(--forest);letter-spacing:.04em;">${inv.type}</div>
+              <div class="small" style="margin-top:4px;">${inv.docNumber}</div>
+              <div class="small muted">${formatDate(inv.issuedAt)}</div>
+            </div>
+          </div>
+
+          <div style="margin-top:18px;">
+            <div class="eyebrow" style="font-size:11px;">Billed to</div>
+            <div style="font-weight:700;margin-top:2px;">${cust ? escapeHtml(cust.name) : ""}</div>
+            <div class="small muted">${cust ? escapeHtml(cust.address || "") : ""}</div>
+          </div>
+
+          <table style="margin-top:22px;">
+            <thead><tr><th>Description</th><th style="text-align:right;">Qty</th><th style="text-align:right;">Unit Price</th><th style="text-align:right;">Amount</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+
+          <div style="display:flex;justify-content:flex-end;margin-top:18px;">
+            <div style="width:200px;display:flex;justify-content:space-between;border-top:2px solid var(--forest);padding-top:10px;font-weight:800;color:var(--forest);font-size:16px;">
+              <span>Total</span><span>${formatCurrency(inv.amount)}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById("modal-root").innerHTML = html;
+}
+
+/* ---------------- Customer modal ---------------- */
+function openCustomerModal(customerId) {
+  const cust = customerId ? DB.customers.find((c) => c.id === customerId) : null;
+  const custJobs = cust ? DB.jobs.filter((j) => j.customerId === cust.id).sort((a, b) => (b.scheduledAt || "").localeCompare(a.scheduledAt || "")) : [];
+
+  const jobHistory = cust ? `
+    <div style="margin-top:20px;">
+      <b class="small" style="color:var(--forest);">Job history</b>
+      <div style="margin-top:8px;">
+        ${custJobs.length ? custJobs.map((j) => `
+          <div class="list-row" onclick="closeModal(); openJobModal('${j.id}')">
+            <div><div class="title">${escapeHtml(j.title)}</div><div class="sub">${formatDateTime(j.scheduledAt)}</div></div>
+            ${statusBadge(j.status)}
+          </div>`).join("") : `<p class="empty-note">No jobs yet.</p>`}
+      </div>
+    </div>` : "";
+
+  const html = `
+    <div class="modal-overlay" onclick="if(event.target===this) closeModal()">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <div>
+            <div class="eyebrow">${cust ? "Edit Customer" : "New Customer"}</div>
+            <h2 style="font-size:19px;margin-top:2px;">${cust ? escapeHtml(cust.name) : "New Customer"}</h2>
+          </div>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+
+        ${cust && cust.address ? `<a class="btn btn-secondary btn-sm" href="${mapsUrl(cust.address)}" target="_blank" style="margin-bottom:14px;">📍 Navigate</a>` : ""}
+
+        <form onsubmit="saveCustomerForm(event, ${cust ? `'${cust.id}'` : "null"})">
+          <div class="grid grid-2">
+            <div class="field">
+              <label class="field-label">Full name</label>
+              <input type="text" id="cm-name" required value="${cust ? escapeHtml(cust.name) : ""}" />
+            </div>
+            <div class="field">
+              <label class="field-label">Phone number</label>
+              <input type="tel" id="cm-phone" value="${cust ? escapeHtml(cust.phone || "") : ""}" />
+            </div>
+          </div>
+          <div class="grid grid-2">
+            <div class="field">
+              <label class="field-label">Email address</label>
+              <input type="email" id="cm-email" value="${cust ? escapeHtml(cust.email || "") : ""}" />
+            </div>
+            <div class="field">
+              <label class="field-label">Gate code</label>
+              <input type="text" id="cm-gate" value="${cust ? escapeHtml(cust.gateCode || "") : ""}" />
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">Property address</label>
+            <input type="text" id="cm-address" value="${cust ? escapeHtml(cust.address || "") : ""}" />
+          </div>
+          <div class="field">
+            <label class="field-label">Notes</label>
+            <textarea id="cm-notes" rows="3">${cust ? escapeHtml(cust.notes || "") : ""}</textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">${cust ? "Save Changes" : "Create Customer"}</button>
+        </form>
+
+        ${jobHistory}
+      </div>
+    </div>`;
+  document.getElementById("modal-root").innerHTML = html;
+}
+
+async function saveCustomerForm(e, customerId) {
+  e.preventDefault();
+  const payload = {
+    name: document.getElementById("cm-name").value.trim(),
+    phone: document.getElementById("cm-phone").value.trim(),
+    email: document.getElementById("cm-email").value.trim(),
+    gateCode: document.getElementById("cm-gate").value.trim(),
+    address: document.getElementById("cm-address").value.trim(),
+    notes: document.getElementById("cm-notes").value.trim(),
+  };
+  if (customerId) {
+    const cust = DB.customers.find((c) => c.id === customerId);
+    Object.assign(cust, payload);
+  } else {
+    DB.customers.push({ id: uid(), ...payload, createdAt: new Date().toISOString() });
+  }
+  await saveKey("jt-customers", DB.customers);
+  closeModal();
+  refreshCurrentTab();
+  toast("Customer saved");
+}
+
+/* ---------------- Init ---------------- */
+(async function init() {
+  await loadDB();
+})();
+</script>
+</body>
+</html>
